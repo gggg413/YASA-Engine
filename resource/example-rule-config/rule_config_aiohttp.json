@@ -1,0 +1,65 @@
+[
+  {
+    "checkerIds": ["taint_flow_python_aiohttp_input"],
+    "sources": {},
+    "sinks": {
+      "FuncCallTaintSink": [
+        {
+          "args": ["0"],
+          "attribute": "PythonSSRF",
+          "fsig": "aiohttp.ClientSession.post"
+        },
+        {
+          "args": ["0"],
+          "attribute": "PythonSSRF",
+          "fsig": "aiohttp.ClientSession.put"
+        },
+        {
+          "args": ["0"],
+          "attribute": "PythonSSRF",
+          "fsig": "aiohttp.ClientSession.delete"
+        },
+        {
+          "args": ["0"],
+          "attribute": "PythonSSRF",
+          "fsig": "aiohttp.ClientSession.patch"
+        },
+        {
+          "args": ["0"],
+          "attribute": "PythonSSRF",
+          "fsig": "aiohttp.ClientSession.head"
+        },
+        {
+          "args": ["0"],
+          "attribute": "PythonSSRF",
+          "fsig": "aiohttp.ClientSession.ws_connect"
+        },
+        {
+          "args": ["0"],
+          "attribute": "PythonPathTraversal",
+          "fsig": "aiohttp.web.FileResponse"
+        },
+        {
+          "args": ["0"],
+          "attribute": "PythonOpenRedirect",
+          "fsig": "aiohttp.web.HTTPFound"
+        },
+        {
+          "args": ["0"],
+          "attribute": "PythonOpenRedirect",
+          "fsig": "aiohttp.web.HTTPMovedPermanently"
+        },
+        {
+          "args": ["0"],
+          "attribute": "PythonOpenRedirect",
+          "fsig": "aiohttp.web.HTTPTemporaryRedirect"
+        },
+        {
+          "args": ["0"],
+          "attribute": "PythonOpenRedirect",
+          "fsig": "aiohttp.web.HTTPPermanentRedirect"
+        }
+      ]
+    }
+  }
+]

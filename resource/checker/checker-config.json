@@ -164,6 +164,12 @@
     "description": "python http.server框架 entrypoint采集以及框架source添加"
   },
   {
+    "checkerId": "taint_flow_python_aiohttp_input",
+    "checkerPath": "checker/taint/python/aiohttp-taint-checker.ts",
+    "description": "Python aiohttp entrypoint collection, request sources and framework sinks",
+    "demoRuleConfigPath": "resource/example-rule-config/rule_config_aiohttp.json"
+  },
+  {
     "checkerId": "taint_flow_python_script_input",
     "checkerPath": "checker/taint/python/script-taint-checker.ts",
     "description": "Python脚本命令行参数source添加，支持argparse/sys.argv/input/os.environ/getopt等"
