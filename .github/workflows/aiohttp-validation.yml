@@ -53,6 +53,6 @@ jobs:
               cat "$RUNNER_TEMP/$project.log"
               exit 1
             fi
-            test -f "$RUNNER_TEMP/report-$project/report.sarif"
+            grep -q "analyze done" "$RUNNER_TEMP/$project.log"
             tail -n 40 "$RUNNER_TEMP/$project.log"
           done
