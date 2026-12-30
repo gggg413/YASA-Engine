@@ -33,15 +33,12 @@ jobs:
           for spec in "aiohttp-demos|aio-libs/aiohttp-demos" "aiohttp-admin|aio-libs/aiohttp-admin"; do
             project="${spec%%|*}"
             repository="${spec#*|}"
-            for attempt in 1 2 3; do
-              if git clone --depth 1 \
-                  "https://github.com/${repository}.git" "$RUNNER_TEMP/$project"; then
-                break
-              fi
-              rm -rf "$RUNNER_TEMP/$project"
-              sleep 5
-            done
-            test -d "$RUNNER_TEMP/$project"
+            archive="$RUNNER_TEMP/$project.tar.gz"
+            mkdir -p "$RUNNER_TEMP/$project"
+            curl -L --fail --retry 3 \
+              -o "$archive" \
+              "https://github.com/${repository}/archive/refs/heads/master.tar.gz"
+            tar -xzf "$archive" --strip-components=1 -C "$RUNNER_TEMP/$project"
             if ! npx tsx src/main.ts \
                 --sourcePath "$RUNNER_TEMP/$project" \
                 --language python \
