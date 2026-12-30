@@ -30,13 +30,16 @@ jobs:
           chmod +x deps/uast4py/uast4py deps/uast4go/uast4go
       - name: Scan real aiohttp projects
         run: |
-          for project in aiohttp aiohttp-demos; do
-            if [ "$project" = "aiohttp" ]; then
-              repository="aio-libs/aiohttp"
-            else
-              repository="aio-libs/aiohttp-demos"
-            fi
-            git clone --depth 1 "https://github.com/${repository}.git" "$RUNNER_TEMP/$project"
+          for spec in "aiohttp-demos|aio-libs/aiohttp-demos" "aiohttp-admin|aio-libs/aiohttp-admin"; do
+            project="${spec%%|*}"
+            repository="${spec#*|}"
+            for attempt in 1 2 3; do
+              git clone --depth 1 --filter=blob:none \
+                "https://github.com/${repository}.git" "$RUNNER_TEMP/$project" && break
+              rm -rf "$RUNNER_TEMP/$project"
+              sleep 5
+            done
+            test -d "$RUNNER_TEMP/$project"
             npx tsx src/main.ts \
               --sourcePath "$RUNNER_TEMP/$project" \
               --language python \
