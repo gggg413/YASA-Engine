@@ -30,6 +30,7 @@ jobs:
           chmod +x deps/uast4py/uast4py deps/uast4go/uast4go
       - name: Scan real aiohttp projects
         run: |
+          set -x
           for spec in "aiohttp-demos|aio-libs/aiohttp-demos" "aiohttp-admin|aio-libs/aiohttp-admin"; do
             project="${spec%%|*}"
             repository="${spec#*|}"
@@ -38,6 +39,7 @@ jobs:
             curl -L --fail --retry 3 \
               -o "$archive" \
               "https://github.com/${repository}/archive/refs/heads/master.tar.gz"
+            ls -lh "$archive"
             tar -xzf "$archive" --strip-components=1 -C "$RUNNER_TEMP/$project"
             if ! npx tsx src/main.ts \
                 --sourcePath "$RUNNER_TEMP/$project" \
