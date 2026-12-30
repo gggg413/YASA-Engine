@@ -40,15 +40,18 @@ jobs:
               sleep 5
             done
             test -d "$RUNNER_TEMP/$project"
-            npx tsx src/main.ts \
-              --sourcePath "$RUNNER_TEMP/$project" \
-              --language python \
-              --analyzer PythonAnalyzer \
-              --checkerIds taint_flow_python_aiohttp_input \
-              --ruleConfigFile resource/example-rule-config/rule_config_aiohttp.json \
-              --uastSDKPath "$PWD/deps" \
-              --report "$RUNNER_TEMP/report-$project" \
-              > "$RUNNER_TEMP/$project.log" 2>&1
+            if ! npx tsx src/main.ts \
+                --sourcePath "$RUNNER_TEMP/$project" \
+                --language python \
+                --analyzer PythonAnalyzer \
+                --checkerIds taint_flow_python_aiohttp_input \
+                --ruleConfigFile resource/example-rule-config/rule_config_aiohttp.json \
+                --uastSDKPath "$PWD/deps" \
+                --report "$RUNNER_TEMP/report-$project" \
+                > "$RUNNER_TEMP/$project.log" 2>&1; then
+              cat "$RUNNER_TEMP/$project.log"
+              exit 1
+            fi
             test -f "$RUNNER_TEMP/report-$project/report.sarif"
             tail -n 40 "$RUNNER_TEMP/$project.log"
           done
