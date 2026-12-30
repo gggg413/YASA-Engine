@@ -18,3 +18,34 @@ jobs:
       - run: npm ci --no-audit --no-fund
       - run: npm run test-python-aiohttp
       - run: npm run typecheck
+      - name: Install Python UAST binary
+        run: |
+          mkdir -p deps/uast4py deps/uast4go
+          curl -L --fail --retry 3 \
+            -o deps/uast4py/uast4py \
+            https://github.com/antgroup/YASA-UAST/releases/latest/download/uast4py-linux-amd64
+          curl -L --fail --retry 3 \
+            -o deps/uast4go/uast4go \
+            https://github.com/antgroup/YASA-UAST/releases/latest/download/uast4go-linux-amd64
+          chmod +x deps/uast4py/uast4py deps/uast4go/uast4go
+      - name: Scan real aiohttp projects
+        run: |
+          for project in aiohttp aiohttp-demos; do
+            if [ "$project" = "aiohttp" ]; then
+              repository="aio-libs/aiohttp"
+            else
+              repository="aio-libs/aiohttp-demos"
+            fi
+            git clone --depth 1 "https://github.com/${repository}.git" "$RUNNER_TEMP/$project"
+            npx tsx src/main.ts \
+              --sourcePath "$RUNNER_TEMP/$project" \
+              --language python \
+              --analyzer PythonAnalyzer \
+              --checkerIds taint_flow_python_aiohttp_input \
+              --ruleConfigFile resource/example-rule-config/rule_config_aiohttp.json \
+              --uastSDKPath "$PWD/deps" \
+              --report "$RUNNER_TEMP/report-$project" \
+              > "$RUNNER_TEMP/$project.log" 2>&1
+            test -f "$RUNNER_TEMP/report-$project/report.sarif"
+            tail -n 40 "$RUNNER_TEMP/$project.log"
+          done
